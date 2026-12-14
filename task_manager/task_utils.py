@@ -1,3 +1,8 @@
+"""Task-related functions. Tasks are stored as a list of dictionaries:
+
+    {"title": str, "description": str, "due_date": "YYYY-MM-DD", "completed": bool}
+"""
+
 from task_manager.validation import (
     validate_task_title,
     validate_task_description,
@@ -6,55 +11,46 @@ from task_manager.validation import (
 
 
 def add_task(tasks, title, description, due_date):
-    """Validate the input, then add a new task (dict) to the tasks list."""
-    if not (
-        validate_task_title(title)
-        and validate_task_description(description)
-        and validate_due_date(due_date)
-    ):
-        return False
+    """Validate input (raises ValueError if invalid) and add a new task. Returns the task."""
+    validate_task_title(title)
+    validate_task_description(description)
+    validate_due_date(due_date)
 
     task = {
         "title": title.strip(),
         "description": description.strip(),
-        "due_date": due_date,
+        "due_date": due_date.strip(),
         "completed": False,
     }
     tasks.append(task)
-    print(f"Task '{task['title']}' added successfully.")
-    return True
+    return task
 
 
 def mark_task_as_complete(tasks, title):
-    """Mark the first matching pending task as complete."""
+    """Mark the first matching task as complete. Returns True if found."""
     for task in tasks:
         if task["title"].lower() == title.strip().lower():
-            if task["completed"]:
-                print(f"Task '{task['title']}' is already complete.")
-                return False
             task["completed"] = True
-            print(f"Task '{task['title']}' marked as complete.")
             return True
-    print(f"Error: No task found with the title '{title}'.")
+    print(f"Error: No task found with title '{title}'.")
     return False
 
 
 def view_pending_tasks(tasks):
-    """Print all tasks that are not completed and return them."""
+    """Print and return all tasks that are not yet completed."""
     pending = [task for task in tasks if not task["completed"]]
     if not pending:
         print("No pending tasks.")
-        return pending
-
-    print("Pending tasks:")
-    for i, task in enumerate(pending, start=1):
-        print(f"{i}. {task['title']} - {task['description']} (Due: {task['due_date']})")
+    else:
+        print("Pending tasks:")
+        for i, task in enumerate(pending, start=1):
+            print(f"{i}. {task['title']} - {task['description']} (due {task['due_date']})")
     return pending
 
 
 def calculate_progress(tasks):
-    """Return the percentage of completed tasks."""
+    """Return the percentage (0-100) of tasks that are completed."""
     if not tasks:
         return 0.0
-    completed = sum(1 for task in tasks if task["completed"])
-    return (completed / len(tasks)) * 100
+    done = sum(1 for task in tasks if task["completed"])
+    return done / len(tasks) * 100

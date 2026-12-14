@@ -1,3 +1,5 @@
+"""Menu-based interface for the task management system."""
+
 from task_manager.task_utils import (
     add_task,
     mark_task_as_complete,
@@ -10,28 +12,31 @@ def main():
     tasks = []
 
     while True:
-        print("\n--- Task Management System ---")
-        print("1. Add a task")
-        print("2. Mark a task as complete")
+        print("\n=== Task Management System ===")
+        print("1. Add task")
+        print("2. Mark task as complete")
         print("3. View pending tasks")
-        print("4. View progress")
+        print("4. Track progress")
         print("5. Exit")
-
         choice = input("Choose an option (1-5): ").strip()
 
         if choice == "1":
-            title = input("Enter task title: ")
-            description = input("Enter task description: ")
-            due_date = input("Enter due date (YYYY-MM-DD): ")
-            add_task(tasks, title, description, due_date)
+            title = input("Title: ")
+            description = input("Description: ")
+            due_date = input("Due date (YYYY-MM-DD): ")
+            try:
+                add_task(tasks, title, description, due_date)
+                print("Task added.")
+            except ValueError as error:
+                print(f"Error: {error}")
         elif choice == "2":
-            title = input("Enter the title of the task to complete: ")
-            mark_task_as_complete(tasks, title)
+            title = input("Title of task to complete: ")
+            if mark_task_as_complete(tasks, title):
+                print("Task marked as complete.")
         elif choice == "3":
             view_pending_tasks(tasks)
         elif choice == "4":
-            progress = calculate_progress(tasks)
-            print(f"Progress: {progress:.1f}% of tasks completed.")
+            print(f"Progress: {calculate_progress(tasks):.1f}% complete")
         elif choice == "5":
             print("Goodbye!")
             break
